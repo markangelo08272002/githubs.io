@@ -284,6 +284,10 @@
 
 <div class="overlay"></div>
 
+<audio id="backgroundMusic" loop>
+    <source src="0s.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
 <script>
 /* Floating hearts */
 function createHeart(){
@@ -410,12 +414,30 @@ setInterval(createBunny, 2500);
 <script>
 let slideIndex = 1;
 let typingTimeout = null;
+let musicStarted = false; // Flag to ensure music only starts once
+
+// 2. ADDED: Function to play music
+function playMusic() {
+    if (musicStarted) return;
+    const music = document.getElementById('backgroundMusic');
+    if (music) {
+        music.volume = 0.6; // Optional: Set volume
+        music.play().then(() => {
+            musicStarted = true;
+            console.log("Music started successfully!");
+        }).catch(error => {
+            console.log("Music auto-play was prevented. This is normal on some browsers until user interaction.");
+            // If autoplay fails, the flag remains false, and the next click will try again.
+        });
+    }
+}
+// END ADDED
 
 // The image data is now stored in an array for easy management
 const photoData = [
     { 
         url: "1.jpg", 
-        caption: "Dila paka diri kasukaon diay HAHA”", 
+        caption: "Dila2 paka diri kasukaon diay HAHA”", 
         alt: "Our Smile" 
     },
     { 
@@ -465,7 +487,7 @@ function typeText(id, message, speed = 40) {
 
 // Initialize first typewriter
 document.addEventListener("DOMContentLoaded", () => {
-    typeText("type1", messages[0]);
+    showSlide(1); // Call showSlide here to initialize
 });
 
 
@@ -497,12 +519,15 @@ function showSlide(n) {
     }
 }
 
+// 3. MODIFIED: Call playMusic() in button handlers
+
 function nextSlide() {
+    playMusic();
     showSlide(slideIndex + 1);
 }
 
 function prevSlide() {
-    // Note: The previous function used 'slIndex' which was likely a typo. Changed to 'slideIndex'.
+    playMusic();
     showSlide(slideIndex - 1);
 }
 
@@ -544,18 +569,18 @@ function startPhotoSlideshow() {
 }
 
 function showFinal() {
+    playMusic();
     slideIndex = 5;
     showSlide(slideIndex);
     startPhotoSlideshow();
 }
 
 function replayStory() {
+    playMusic();
     showSlide(1);
 }
+// END MODIFIED
 
-window.addEventListener("load", () => {
-    showSlide(1);
-});
 </script>
 
 </body>
