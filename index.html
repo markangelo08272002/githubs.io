@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My LOML</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: radial-gradient(circle at top left, #ffe2ee, #fff1f7, #ffd6e0);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+        min-height: 100vh;
+    }
+
+    /* Soft overlay for depth */
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at bottom right, rgba(255, 171, 193, 0.18), transparent 60%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Floating Hearts */
+    .heart {
+        position: absolute;
+        color: #ff6b8a;
+        font-size: 24px;
+        animation: floatUp 6s infinite ease-in;
+        opacity: 0.7;
+        z-index: 0;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) scale(1); opacity: 0.8; }
+        100% { transform: translateY(-800px) scale(1.8); opacity: 0; }
+    }
+
+    /* Jumping Bunnies */
+    .bunny {
+        position: absolute;
+        bottom: -40px;
+        font-size: 32px;
+        z-index: 0;
+        animation: bunnyHop 2.4s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes bunnyHop {
+        0% {
+            transform: translateY(0) scale(1);
+            opacity: 0;
+        }
+        15% {
+            transform: translateY(-45px) scale(1.05);
+            opacity: 1;
+        }
+        35% {
+            transform: translateY(0) scale(1);
+        }
+        55% {
+            transform: translateY(-28px) scale(1.02);
+        }
+        75% {
+            transform: translateY(0) scale(1);
+            opacity: 0.9;
+        }
+        100% {
+            transform: translateY(0) scale(1);
+            opacity: 0;
+        }
+    }
+
+    /* Slides Container */
+    .slide {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 92%;
+        max-width: 760px;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+        display: none;
+        z-index: 1;
+    }
+
+    .slide-content {
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: 24px;
+        padding: 28px 24px;
+        box-shadow: 0 18px 40px rgba(184, 53, 92, 0.18);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 153, 175, 0.35);
+    }
+
+    .slide.active {
+        display: block;
+        opacity: 1;
+    }
+
+    h1 {
+        font-family: "Georgia", "Times New Roman", serif;
+        color: #b8355c;
+        font-size: 36px;
+        margin-bottom: 10px;
+        letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #b35a73;
+        margin-bottom: 16px;
+    }
+
+    p {
+        color: #53333d;
+        font-size: 18px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+        white-space: pre-line;
+    }
+
+    /* Typewriter */
+    .typewriter {
+        display: inline-block;
+        border-right: 3px solid #b8355c;
+        white-space: pre-line;
+        overflow: hidden;
+        animation: caret 0.7s infinite;
+        text-align: left;
+    }
+
+    @keyframes caret {
+        50% { border-color: transparent; }
+    }
+
+    /* Button Row */
+    .btn-row {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 26px;
+        background: #ff6b8a;
+        color: white;
+        border-radius: 999px;
+        border: none;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 10px 25px rgba(255, 107, 138, 0.35);
+    }
+
+    .btn.secondary {
+        background: white;
+        color: #ff6b8a;
+        border: 1px solid #ffb3c6;
+        box-shadow: none;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 14px 30px rgba(255, 107, 138, 0.4);
+        background: #ff5176;
+    }
+
+    .btn.secondary:hover {
+        background: #ffe1eb;
+    }
+
+    /* Tiny footer text */
+    .tiny-tag {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #b07a8d;
+    }
+
+    /* FINAL PHOTO SLIDESHOW */
+    #photoSlide {
+        width: 100%;
+        max-width: 720px;
+        height: 420px;
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 10px auto 16px;
+        position: relative;
+        background: #f9e0ea;
+        border: 1px solid rgba(255, 171, 193, 0.5);
+    }
+
+    .photoFrame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1s ease;
+    }
+
+    .photoFrame.active {
+        opacity: 1;
+    }
+
+    .photo-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.55), transparent 40%);
+        pointer-events: none;
+    }
+
+    .photo-caption {
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        color: #ffe7f0;
+        font-size: 16px;
+        font-weight: 500;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.65);
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: rgba(0,0,0,0.35);
+        max-width: 90%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .photo-counter {
+        font-size: 13px;
+        color: #9f5c73;
+        margin-bottom: 6px;
+    }
+
+    .final-note {
+        font-size: 16px;
+        color: #6b3b4b;
+        margin-top: 8px;
+    }
+
+    .names-tag {
+        margin-top: 6px;
+        font-size: 14px;
+        color: #b8355c;
+        font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+        h1 {
+            font-size: 28px;
+        }
+        p {
+            font-size: 16px;
+        }
+        #photoSlide {
+            /* Adjusted for better mobile fit */
+            height: 320px; 
+        }
+        .slide-content {
+            padding: 22px 18px;
+        }
+        .photo-caption {
+            font-size: 14px; /* Slightly smaller on mobile */
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<script>
+/* Floating hearts */
+function createHeart(){
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random()*3+4) + "s";
+    heart.style.fontSize = (Math.random()*14 + 18) + "px";
+    heart.innerHTML = "❤️";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(), 6000);
+}
+setInterval(createHeart, 550);
+
+/* Jumping bunnies */
+function createBunny() {
+    const bunny = document.createElement("div");
+    bunny.classList.add("bunny");
+    bunny.style.left = Math.random() * 100 + "vw";
+    bunny.innerHTML = "🐰";
+    document.body.appendChild(bunny);
+
+    // Remove after animation
+    setTimeout(() => {
+        bunny.remove();
+    }, 2600);
+}
+setInterval(createBunny, 2500);
+</script>
+
+<div class="slide active" id="slide1">
+    <div class="slide-content">
+        <div class="subtitle">Para Nimo ANNALOU OCLARIT</div>
+        <h1>Happy 2nd Anniversary, My Palablab ❤️</h1>
+        <p class="typewriter" id="type1"></p>
+        <div class="btn-row">
+            <button class="btn" onclick="nextSlide()">Next</button>
+        </div>
+        <div class="tiny-tag">Mark Angelo Lasala</div>
+    </div>
+</div>
+
+<div class="slide" id="slide2">
+    <div class="slide-content">
+        <div class="subtitle">YOU + ME</div>
+        <h1>You & Me, Always</h1>
+        <p class="typewriter" id="type2"></p>
+        <div class="btn-row">
+            <button class="btn secondary" onclick="prevSlide()">Back</button>
+            <button class="btn" onclick="nextSlide()">Next</button>
+        </div>
+        <div class="tiny-tag">It’s always been you.</div>
+    </div>
+</div>
+
+<div class="slide" id="slide3">
+    <div class="slide-content">
+        <div class="subtitle">GRATEFUL HEART</div>
+        <h1>Forever Grateful</h1>
+        <p class="typewriter" id="type3"></p>
+        <div class="btn-row">
+            <button class="btn secondary" onclick="prevSlide()">Back</button>
+            <button class="btn" onclick="nextSlide()">Next</button>
+        </div>
+        <div class="tiny-tag">Thank you for loving me on my bad days too.</div>
+    </div>
+</div>
+
+<div class="slide" id="slide4">
+    <div class="slide-content">
+        <div class="subtitle">PROMISES</div>
+        <h1>My Love For You</h1>
+        <p class="typewriter" id="type4"></p>
+        <div class="btn-row">
+            <button class="btn secondary" onclick="prevSlide()">Back</button>
+            <button class="btn" onclick="showFinal()">See Something ❤️</button>
+        </div>
+        <div class="tiny-tag">Stay with me in all the seasons of our lives.</div>
+    </div>
+</div>
+
+<div class="slide" id="slide5">
+    <div class="slide-content">
+        <div class="subtitle">OUR FAVORITE MOMENTS</div>
+        <h1>Us, In Little Frames 📸</h1>
+
+        <div class="photo-counter" id="photoCounter">Photo 1 of 3</div>
+
+        <div id="photoSlide">
+            <div class="photoFrame active" id="photo1"
+                data-url="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=900"
+                data-caption="The day our smiles quietly said, “we found home.”">
+            </div>
+            <div class="photoFrame" id="photo2"
+                data-url="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=900"
+                data-caption="Your laugh — my favorite sound in this world.">
+            </div>
+            <div class="photoFrame" id="photo3"
+                data-url="https://images.unsplash.com/photo-1533090161767-e6ffed986c88?w=900"
+                data-caption="Us in our peaceful bubble, where everything feels right.">
+            </div>
+
+            <img id="currentPhoto" class="photoFrame active" src="" alt="Slideshow Photo">
+
+            <div class="photo-overlay"></div>
+            <div class="photo-caption" id="photoCaption">The day our smiles quietly said, “we found home.”</div>
+        </div>
+
+        <p class="final-note">
+            No matter where life takes us, these moments — your laugh, your hand in mine, your sleepy face, our drama2 in life — 
+            will always be my favorite chapters. Thank you for choosing me, again and again.
+        </p>
+        <div class="names-tag">
+            Happy 2nd Anniversary, my loveydumppy.  
+            <br>From me, always yours. 💌
+        </div>
+
+        <div class="btn-row" style="margin-top: 18px;">
+            <button class="btn secondary" onclick="replayStory()">Replay from Beginning</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let slideIndex = 1;
+let typingTimeout = null;
+
+// The image data is now stored in an array for easy management
+const photoData = [
+    { 
+        url: "1.jpg", 
+        caption: "Dila paka diri kasukaon diay HAHA”", 
+        alt: "Our Smile" 
+    },
+    { 
+        url: "2.jpg", 
+        caption: "Atong alid an ako napud mu kiss HAHA", 
+        alt: "Our Laughter" 
+    },
+    { 
+        url: "5.jpg", 
+        caption: "Thank you AI HAHA", 
+        alt: "Our Peace" 
+    }
+];
+
+// More detailed anniversary messages
+const messages = [
+    "Hoping na Ganahan ka ani ahung gihimo para nimo\nThankyou love for staying with me bisag kargadog away\n2 yrs pa taas patag agian daghan patang pagsuway nga agian HAHAHA makatawa sie ko last hatag nahu nimog ingani way tarong pato basta kay flowers\nIloveyou love.",
+    "You are my calm after a long day,\nmy favorite notification, my safe place,\nand the person I want to tell every\nlittle story to — even the boring ones —\njust because it means talking to you.",
+    "Every moment with you feels like home.\nFrom our small Chika to our deep talks,\nfrom our laughs to our quiet moments,\nI carry them all inside my heart.\nEvery day, in a world full of choices,\nI would still choose you.",
+    "Happy anniversary, my love.\nThis heart, with all its imperfections,\nwill always belong to you.\nI may not be perfect, but my love for you\nis honest, stubborn, and forever."
+];
+
+
+let currentPhotoIndex = 0;
+let photoInterval = null;
+
+function typeText(id, message, speed = 40) {
+    if (typingTimeout) clearTimeout(typingTimeout);
+
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = "";
+
+    let i = 0;
+    function typing() {
+        if (i < message.length) {
+            el.textContent += message[i];
+            i++;
+            typingTimeout = setTimeout(typing, speed);
+        } else {
+             // Stop the blinking caret once typing is finished
+            el.style.borderRight = "none";
+        }
+    }
+    typing();
+}
+
+// Initialize first typewriter
+document.addEventListener("DOMContentLoaded", () => {
+    typeText("type1", messages[0]);
+});
+
+
+function showSlide(n) {
+    const totalSlides = 5;
+    if (n < 1) n = 1;
+    if (n > totalSlides) n = totalSlides;
+    slideIndex = n;
+
+    for (let i = 1; i <= totalSlides; i++) {
+        const slide = document.getElementById("slide" + i);
+        if (slide) slide.classList.remove("active");
+    }
+
+    const current = document.getElementById("slide" + slideIndex);
+    if (current) current.classList.add("active");
+
+    // Start typing animation for text slides
+    if (slideIndex >= 1 && slideIndex <= 4) {
+        const typeId = "type" + slideIndex;
+        const message = messages[slideIndex - 1];
+        typeText(typeId, message);
+    }
+
+    // Stop photo slideshow if moving away from the photo slide
+    if (slideIndex !== 5 && photoInterval) {
+        clearInterval(photoInterval);
+        photoInterval = null;
+    }
+}
+
+function nextSlide() {
+    showSlide(slideIndex + 1);
+}
+
+function prevSlide() {
+    // Note: The previous function used 'slIndex' which was likely a typo. Changed to 'slideIndex'.
+    showSlide(slideIndex - 1);
+}
+
+
+function updatePhotoDisplay() {
+    const photoEl = document.getElementById("currentPhoto");
+    const captionEl = document.getElementById("photoCaption");
+    const counterEl = document.getElementById("photoCounter");
+    
+    if (!photoEl || !captionEl || !counterEl) return;
+
+    const data = photoData[currentPhotoIndex];
+    
+    // Smooth transition: change the source
+    photoEl.style.opacity = '0';
+    setTimeout(() => {
+        photoEl.src = data.url;
+        photoEl.alt = data.alt;
+        captionEl.textContent = data.caption;
+        counterEl.textContent = `Photo ${currentPhotoIndex + 1} of ${photoData.length}`;
+        photoEl.style.opacity = '1';
+    }, 500); // 500ms for half of the CSS transition time (1s)
+}
+
+
+function startPhotoSlideshow() {
+    if (!photoData.length) return;
+
+    // Initialize first photo display
+    currentPhotoIndex = 0;
+    updatePhotoDisplay();
+
+    if (photoInterval) clearInterval(photoInterval);
+
+    photoInterval = setInterval(() => {
+        currentPhotoIndex = (currentPhotoIndex + 1) % photoData.length;
+        updatePhotoDisplay();
+    }, 4000); // Change photo every 4 seconds
+}
+
+function showFinal() {
+    slideIndex = 5;
+    showSlide(slideIndex);
+    startPhotoSlideshow();
+}
+
+function replayStory() {
+    showSlide(1);
+}
+
+window.addEventListener("load", () => {
+    showSlide(1);
+});
+</script>
+
+</body>
+</html>
